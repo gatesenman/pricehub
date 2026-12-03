@@ -1,9 +1,29 @@
 """Price and event-time validation shared by manual and collector writes."""
 import datetime as dt
 import math
+import re
+import unicodedata
+
+_CUR_PREFIX = re.compile(r'^(?:¥|￥|\$|€|£|₩|₹|R\$|RM|Rp)\s*')
+_CUR_CODE = re.compile(r'^(?:USD|EUR|CNY|JPY|GBP|KRW|HKD)\s*', re.I)
+
 
 def amount(value, field='价格', minimum=0):
     if isinstance(value,bool): raise ValueError(field+'必须是数字')
+    if isinstance(value, str):
+        t = unicodedata.normalize('NFKC', value).strip()
+        t = _CUR_PREFIX.sub('', t)
+        t = _CUR_CODE.sub('', t)
+        if t.endswith('元'):
+            t = t[:-1].strip()
+        v = t.replace(' ', '')
+        if re.search(r',\d{2}$', v) and '.' in v:
+            v = v.replace('.', '').replace(',', '.')
+        elif re.search(r',\d{2}$', v):
+            v = v.replace(',', '.')
+        else:
+            v = v.replace(',', '')
+        value = v
     try: value=float(value)
     except (ValueError,TypeError,OverflowError): raise ValueError(field+'必须是数字')
     if not math.isfinite(value) or value < minimum: raise ValueError(field+'必须是有限非负数')
