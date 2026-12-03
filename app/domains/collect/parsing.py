@@ -1,10 +1,10 @@
 """通用商品页/搜索页解析 + 页面状态判定（供平台数据源与连通性体检共用）。"""
-import json, re
+import json, re, unicodedata
 from bs4 import BeautifulSoup
 PRICE_RE = re.compile(r"(?:¥|￥|\$|€|£|₩|₹|R\$|RM|Rp|USD|EUR|CNY|JPY)\s?(\d{1,3}(?:[,\s]\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)")
 def num(t):
     if t is None: return None
-    t = str(t).strip(); m = re.search(r"\d[\d.,\s]*", t)
+    t = unicodedata.normalize("NFKC", str(t).strip()); m = re.search(r"\d[\d.,\s]*", t)
     if not m: return None
     v = m.group(0).replace(" ", "")
     if re.search(r",\d{2}$", v) and "." in v: v = v.replace(".", "").replace(",", ".")
