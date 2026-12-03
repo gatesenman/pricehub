@@ -59,6 +59,14 @@ def extract(p):
     for k in ("gtin", "ean", "upc", "asin", "jan"):
         v = p.get(k) or attrs.get(k)
         if v: ids["asin" if k == "asin" else "gtin"] = str(v).strip().lstrip("0") if k != "asin" else str(v).strip().upper()
+    if "gtin" not in ids:
+        gm = IDENT_RE["gtin"].search(title) or IDENT_RE["gtin"].search(clean)
+        if gm:
+            ids["gtin"] = gm.group(1).lstrip("0") or gm.group(1)
+    if "asin" not in ids:
+        am = IDENT_RE["asin"].search(title.upper()) or IDENT_RE["asin"].search(clean.upper())
+        if am:
+            ids["asin"] = am.group(1).upper()
     norm = re.sub(r"[^\w\s.]+", " ", clean); norm = re.sub(r"\s+", " ", norm).strip()
     cond = next((k for k, al in CONDITION.items() if any(a in t for a in al)), "new")   # 用去噪前的标题：成色常写在【】里
     return {"norm": norm, "condition": cond, "brand": bs[0] if bs else None, "model": model, "series": series, "capacity": caps, "color": colors[0] if colors else None, "ids": ids}
