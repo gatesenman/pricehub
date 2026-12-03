@@ -32,9 +32,25 @@ def amount(value, field='价格', minimum=0):
 def timestamp(value):
     """Naive input keeps historical UTC contract; explicit offsets normalize to UTC."""
     if value in (None,''): return None
+    if isinstance(value, bool):
+        raise ValueError('时间必须为 ISO 8601')
+    if isinstance(value, (int, float)):
+        value = str(int(value) if float(value).is_integer() else value)
     if not isinstance(value,str): raise ValueError('时间必须为 ISO 8601')
+    raw = value.strip()
+    if re.fullmatch(r'\d{10,13}(?:\.\d+)?', raw):
+        n = float(raw)
+        if n >= 1e12:  # milliseconds
+            n = n / 1000.0
+        try:
+            parsed = dt.datetime.fromtimestamp(n, tz=dt.timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            raise ValueError('时间必须为 ISO 8601')
+        return parsed.strftime('%Y-%m-%d %H:%M:%S')
+    s = unicodedata.normalize('NFKC', raw).replace('Z','+00:00')
+    s = re.sub(r'^(\d{4})/(\d{1,2})/(\d{1,2})', lambda m: f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}", s)
     try:
-        parsed=dt.datetime.fromisoformat(value.strip().replace('Z','+00:00'))
+        parsed=dt.datetime.fromisoformat(s)
         if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=dt.timezone.utc)
         return parsed.astimezone(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
     except (ValueError,OverflowError): raise ValueError('时间必须为 ISO 8601')
