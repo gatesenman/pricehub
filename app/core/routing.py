@@ -13,12 +13,21 @@ def node_labels():
     region = (os.environ.get("PRICEHUB_NODE_REGION") or "").strip().lower()
     tags = sorted({t.strip().lower() for t in (os.environ.get("PRICEHUB_NODE_TAGS") or "").split(",") if t.strip()})
     return {"region": region, "tags": tags}
+def _csv(val):
+    """Accept a list or a comma/semicolon-separated string (env-style tags/regions)."""
+    if val is None or val == "":
+        return []
+    if isinstance(val, str):
+        parts = [p.strip() for p in val.replace(";", ",").split(",")]
+        return [p for p in parts if p]
+    return list(val)
+
 def normalize(req):
     if not req: return None
-    reg = req.get("region"); reg = [reg] if isinstance(reg, str) else list(reg or [])
-    reg = [r.strip().lower() for r in reg if r and str(r).strip() and str(r).strip() != "*"]
-    tags = req.get("tags") or []; tags = [tags] if isinstance(tags, str) else tags
-    tags = sorted({t.strip().lower() for t in tags if t and str(t).strip()})
+    reg = _csv(req.get("region"))
+    reg = [str(r).strip().lower() for r in reg if r and str(r).strip() and str(r).strip() != "*"]
+    tags = _csv(req.get("tags"))
+    tags = sorted({str(t).strip().lower() for t in tags if t and str(t).strip()})
     fb = (req.get("fallback") or "any").lower(); fb = fb if fb in FALLBACKS else "any"
     if not reg and not tags: return None
     return {"region": reg, "tags": tags, "fallback": fb}
