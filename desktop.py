@@ -58,7 +58,14 @@ def _pricehub_check_update():
         return "检查更新失败：" + str(e)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--url"); ap.add_argument("--port", type=int); ap.add_argument("--check-update", action="store_true"); a = ap.parse_args()\n    if a.check_update:\n        print(_pricehub_check_update()); return
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url")
+    ap.add_argument("--port", type=int)
+    ap.add_argument("--check-update", action="store_true")
+    a = ap.parse_args()
+    if a.check_update:
+        print(_pricehub_check_update())
+        return
     url = a.url
     port = None
     if not url:
