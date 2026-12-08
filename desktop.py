@@ -30,8 +30,35 @@ def icon_path():
             return p
     return None
 
+
+def _pricehub_check_update():
+    try:
+        import webbrowser
+        from github_release_update import check_for_update, COPYRIGHT
+        ver = "1.14.66"
+        try:
+            import json, urllib.request
+            # prefer package metadata if present
+            from pathlib import Path
+            for p in (Path(__file__).parent / "VERSION", Path(__file__).parent / "version.txt"):
+                if p.exists():
+                    ver = p.read_text(encoding="utf-8").strip() or ver
+                    break
+        except Exception:
+            pass
+        info = check_for_update("pricehub", ver)
+        print(info.message)
+        print(COPYRIGHT)
+        if info.available and info.download_url:
+            webbrowser.open(info.download_url)
+        elif info.release_url:
+            webbrowser.open(info.release_url)
+        return info.message
+    except Exception as e:
+        return "检查更新失败：" + str(e)
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--url"); ap.add_argument("--port", type=int); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--url"); ap.add_argument("--port", type=int); ap.add_argument("--check-update", action="store_true"); a = ap.parse_args()\n    if a.check_update:\n        print(_pricehub_check_update()); return
     url = a.url
     port = None
     if not url:
