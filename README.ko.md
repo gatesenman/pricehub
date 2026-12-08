@@ -46,8 +46,3 @@ PriceHub: 경쟁 가격 모니터링과 가격 관리 시스템
 ```bash
 curl -s https://api.github.com/repos/gatesenman/pricehub/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('tag_name'), d.get('html_url'))"
 ```
-
-## 版权说明
-
-Copyright © 2026 gaosichun540（ken · https://x.com/gaosichun540）
-
